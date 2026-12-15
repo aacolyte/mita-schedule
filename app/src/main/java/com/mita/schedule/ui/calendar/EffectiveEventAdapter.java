@@ -90,19 +90,23 @@ public final class EffectiveEventAdapter
 
         void bind(@NonNull EffectiveEvent event) {
             Context context = binding.getRoot().getContext();
+            String timeRange = TimeFormatter.formatRange(
+                    context, event.getStartTime(), event.getEndTime());
             binding.textTitle.setText(event.getTitle());
-            binding.textTimeRange.setText(TimeFormatter.formatRange(
-                    context, event.getStartTime(), event.getEndTime()));
+            binding.textTimeRange.setText(timeRange);
 
             boolean isOverride = event.getSource() == EffectiveSource.OVERRIDE;
-            binding.chipSource.setText(isOverride
-                    ? R.string.source_override
-                    : R.string.source_daily);
+            int sourceText = isOverride ? R.string.source_override : R.string.source_daily;
+            binding.chipSource.setText(sourceText);
             binding.getRoot().setClickable(isOverride);
             binding.getRoot().setFocusable(isOverride);
             if (isOverride) {
+                binding.getRoot().setContentDescription(context.getString(
+                        R.string.event_override_item_content_description,
+                        event.getTitle(), timeRange, context.getString(sourceText)));
                 binding.getRoot().setOnClickListener(v -> listener.onEventClicked(event));
             } else {
+                binding.getRoot().setContentDescription(null);
                 binding.getRoot().setOnClickListener(null);
             }
         }

@@ -1,6 +1,7 @@
 package com.mita.schedule.ui.common;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
@@ -48,6 +49,10 @@ public final class NotificationPermissionCoordinator {
                 == PackageManager.PERMISSION_GRANTED;
     }
 
+    // ACTION_APP_NOTIFICATION_SETTINGS / EXTRA_APP_PACKAGE (API 26+) are inlined
+    // string constants; where no activity handles the intent (API 24-25) the
+    // ActivityNotFoundException below falls back to app-details settings.
+    @SuppressLint("InlinedApi")
     public static void openNotificationSettings(@NonNull Context context) {
         Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                 .putExtra(Settings.EXTRA_APP_PACKAGE, context.getPackageName())

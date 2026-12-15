@@ -21,6 +21,16 @@ public final class SetDailyEventEnabledUseCase {
 
     @NonNull
     public CompletableFuture<Void> execute(long id, boolean enabled) {
+        if (id <= 0L) {
+            return failedFuture(new IllegalArgumentException("id must be positive"));
+        }
         return writer.setEnabled(id, enabled).thenRun(refresher::refreshAsync);
+    }
+
+    @NonNull
+    private static <T> CompletableFuture<T> failedFuture(@NonNull Throwable throwable) {
+        CompletableFuture<T> future = new CompletableFuture<>();
+        future.completeExceptionally(throwable);
+        return future;
     }
 }

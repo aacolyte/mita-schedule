@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.text.format.DateFormat;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -14,7 +13,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -31,8 +29,6 @@ import com.mita.schedule.domain.validation.ValidationException;
 import com.mita.schedule.ui.common.TimeFormatter;
 
 import java.time.LocalTime;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 
 public final class DailyEventEditDialogFragment extends DialogFragment {
 
@@ -54,6 +50,7 @@ public final class DailyEventEditDialogFragment extends DialogFragment {
     private static final LocalTime DEFAULT_START = LocalTime.of(9, 0);
     private static final LocalTime DEFAULT_END = LocalTime.of(10, 0);
 
+    @Nullable
     private DialogEditDailyEventBinding binding;
     private long eventId;
     private boolean enabled;
@@ -61,6 +58,7 @@ public final class DailyEventEditDialogFragment extends DialogFragment {
     private LocalTime startTime;
     private LocalTime endTime;
     private int timePickerTarget = TARGET_NONE;
+    private boolean saving;
 
     @NonNull
     public static DailyEventEditDialogFragment newInstance(@Nullable DailyEvent event) {
@@ -106,7 +104,7 @@ public final class DailyEventEditDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        binding = DialogEditDailyEventBinding.inflate(LayoutInflater.from(requireContext()));
+        binding = DialogEditDailyEventBinding.inflate(getLayoutInflater());
         binding.inputTitle.setText(restoredTitle);
         binding.inputTitle.addTextChangedListener(new TextWatcher() {
             @Override
@@ -143,6 +141,23 @@ public final class DailyEventEditDialogFragment extends DialogFragment {
                 Button deleteButton = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
                 deleteButton.setOnClickListener(v -> delete());
             }
+            applySavingState();
+        });
+
+        DailyScheduleViewModel viewModel = obtainViewModel();
+        viewModel.getSaving().observe(this, this::renderSaving);
+        viewModel.getOperationResults().observe(this, resultEvent -> {
+            DailyScheduleViewModel.OperationResult result =
+                    resultEvent == null ? null : resultEvent.getContentIfNotHandled();
+            if (result == null) {
+                return;
+            }
+            if (result.isSuccess()) {
+                dismissAllowingStateLoss();
+                return;
+            }
+            renderSaving(false);
+            showError(result.getMessageResource());
         });
         return dialog;
     }
@@ -157,6 +172,8 @@ public final class DailyEventEditDialogFragment extends DialogFragment {
                 getChildFragmentManager().findFragmentByTag(TIME_PICKER_TAG);
         if (restoredPicker instanceof MaterialTimePicker) {
             attachTimePickerListener((MaterialTimePicker) restoredPicker);
+        } else {
+            timePickerTarget = TARGET_NONE;
         }
     }
 
@@ -197,6 +214,8 @@ public final class DailyEventEditDialogFragment extends DialogFragment {
     private void attachTimePickerListener(@NonNull MaterialTimePicker picker) {
         int target = timePickerTarget;
         picker.clearOnPositiveButtonClickListeners();
+        picker.clearOnNegativeButtonClickListeners();
+        picker.clearOnCancelListeners();
         picker.addOnPositiveButtonClickListener(dialog -> {
             LocalTime picked = LocalTime.of(picker.getHour(), picker.getMinute());
             if (target == TARGET_START) {
@@ -207,6 +226,8 @@ public final class DailyEventEditDialogFragment extends DialogFragment {
             timePickerTarget = TARGET_NONE;
             updateTimeButtons();
         });
+        picker.addOnNegativeButtonClickListener(v -> timePickerTarget = TARGET_NONE);
+        picker.addOnCancelListener(dialog -> timePickerTarget = TARGET_NONE);
     }
 
     private void updateTimeButtons() {
@@ -221,7 +242,7 @@ public final class DailyEventEditDialogFragment extends DialogFragment {
     }
 
     private void save() {
-        if (binding == null) {
+        if (binding == null || saving) {
             return;
         }
         String title = textOf(binding.inputTitle);
@@ -234,41 +255,48 @@ public final class DailyEventEditDialogFragment extends DialogFragment {
         }
 
         DailyScheduleViewModel viewModel = obtainViewModel();
-        CompletableFuture<Void> future = eventId == 0L
-                ? viewModel.createEvent(title, startTime, endTime)
-                : viewModel.updateEvent(eventId, title, startTime, endTime, enabled);
-
-        setSaving(true);
-        Executor mainExecutor = ContextCompat.getMainExecutor(requireContext());
-        future.whenCompleteAsync((ignored, throwable) -> {
-            if (throwable == null) {
-                dismissAllowingStateLoss();
-                return;
-            }
-            Throwable cause = DailyScheduleViewModel.unwrap(throwable);
-            if (binding == null) {
-                return;
-            }
-            setSaving(false);
-            showError(cause instanceof ValidationException
-                    ? DailyScheduleViewModel.messageResourceFor(
-                            ((ValidationException) cause).getReason())
-                    : R.string.error_generic);
-        }, mainExecutor);
+        if (eventId == 0L) {
+            viewModel.createEvent(title, startTime, endTime);
+        } else {
+            viewModel.updateEvent(eventId, title, startTime, endTime, enabled);
+        }
     }
 
     private void delete() {
+        if (saving) {
+            return;
+        }
         obtainViewModel().deleteEvent(eventId);
         dismissAllowingStateLoss();
     }
 
-    private void setSaving(boolean saving) {
+    private void renderSaving(@Nullable Boolean savingValue) {
+        // Saving state lives in the retained ViewModel, so a recreated dialog
+        // replays the current value here and re-applies the disabled state.
+        saving = Boolean.TRUE.equals(savingValue);
+        if (binding != null) {
+            binding.progressSaving.setVisibility(saving ? View.VISIBLE : View.GONE);
+        }
+        applySavingState();
+    }
+
+    private void applySavingState() {
         Dialog dialog = getDialog();
-        if (dialog instanceof AlertDialog) {
-            Button saveButton = ((AlertDialog) dialog).getButton(AlertDialog.BUTTON_POSITIVE);
-            if (saveButton != null) {
-                saveButton.setEnabled(!saving);
-            }
+        if (!(dialog instanceof AlertDialog)) {
+            return;
+        }
+        AlertDialog alertDialog = (AlertDialog) dialog;
+        setButtonEnabled(alertDialog.getButton(AlertDialog.BUTTON_POSITIVE), !saving);
+        setButtonEnabled(alertDialog.getButton(AlertDialog.BUTTON_NEGATIVE), !saving);
+        if (eventId != 0L) {
+            setButtonEnabled(alertDialog.getButton(AlertDialog.BUTTON_NEUTRAL), !saving);
+        }
+        alertDialog.setCancelable(!saving);
+    }
+
+    private static void setButtonEnabled(@Nullable Button button, boolean enabled) {
+        if (button != null) {
+            button.setEnabled(enabled);
         }
     }
 

@@ -8,6 +8,8 @@
     <string name="fab_add_daily">Add daily event</string>
     <string name="switch_enable_content_description">Enable %1$s</string>
     <string name="switch_disable_content_description">Disable %1$s</string>
+    <string name="event_item_content_description">%1$s, %2$s</string>
+    <string name="event_override_item_content_description">%1$s, %2$s, %3$s</string>
     <string name="time_range_separator">–</string>
 
     <string name="calendar_empty_state">No events on this date. Tap + to add an override.</string>
@@ -21,6 +23,7 @@
     <string name="loading_events">Loading schedule</string>
     <string name="saving_override">Saving override</string>
 
+    <string name="saving_event">Saving changes</string>
     <string name="dialog_title_create">New daily event</string>
     <string name="dialog_title_edit">Edit daily event</string>
     <string name="label_title">Title</string>

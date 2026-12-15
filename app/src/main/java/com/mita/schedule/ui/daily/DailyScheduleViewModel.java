@@ -22,11 +22,41 @@ import java.time.LocalTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 
 public final class DailyScheduleViewModel extends ViewModel {
+
+    public static final class OperationResult {
+
+        private final boolean success;
+        @StringRes
+        private final int messageResource;
+
+        private OperationResult(boolean success, @StringRes int messageResource) {
+            this.success = success;
+            this.messageResource = messageResource;
+        }
+
+        @NonNull
+        static OperationResult success() {
+            return new OperationResult(true, 0);
+        }
+
+        @NonNull
+        static OperationResult error(@StringRes int messageResource) {
+            return new OperationResult(false, messageResource);
+        }
+
+        public boolean isSuccess() {
+            return success;
+        }
+
+        @StringRes
+        public int getMessageResource() {
+            return messageResource;
+        }
+    }
 
     private final CreateDailyEventUseCase createDailyEventUseCase;
     private final UpdateDailyEventUseCase updateDailyEventUseCase;
@@ -36,7 +66,14 @@ public final class DailyScheduleViewModel extends ViewModel {
 
     private final MutableLiveData<List<DailyEvent>> events =
             new MutableLiveData<>(Collections.emptyList());
+    private final MutableLiveData<Boolean> loading = new MutableLiveData<>(true);
     private final MutableLiveData<UiEvent<Integer>> messages = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> saving = new MutableLiveData<>(false);
+    private final MutableLiveData<UiEvent<OperationResult>> operationResults =
+            new MutableLiveData<>();
+
+    private final Object stateLock = new Object();
+    private boolean operationInFlight;
 
     private final Cancellable observation;
 
@@ -57,7 +94,10 @@ public final class DailyScheduleViewModel extends ViewModel {
         this.mainExecutor = Objects.requireNonNull(mainExecutor, "mainExecutor must not be null");
         this.observation = Objects.requireNonNull(
                 observeDailyEventsUseCase, "observeDailyEventsUseCase must not be null")
-                .execute(events::postValue);
+                .execute(dailyEvents -> {
+                    events.postValue(dailyEvents);
+                    loading.postValue(false);
+                });
     }
 
     @NonNull
@@ -66,25 +106,54 @@ public final class DailyScheduleViewModel extends ViewModel {
     }
 
     @NonNull
+    public LiveData<Boolean> getLoading() {
+        return loading;
+    }
+
+    @NonNull
     public LiveData<UiEvent<Integer>> getMessages() {
         return messages;
     }
 
     @NonNull
-    public CompletableFuture<Void> createEvent(@Nullable String title,
-                                               @Nullable LocalTime startTime,
-                                               @Nullable LocalTime endTime) {
-        return createDailyEventUseCase.execute(title, startTime, endTime)
-                .thenAccept(saved -> {
-                });
+    public LiveData<Boolean> getSaving() {
+        return saving;
     }
 
     @NonNull
-    public CompletableFuture<Void> updateEvent(long id, @Nullable String title,
-                                               @Nullable LocalTime startTime,
-                                               @Nullable LocalTime endTime,
-                                               boolean enabled) {
-        return updateDailyEventUseCase.execute(id, title, startTime, endTime, enabled);
+    public LiveData<UiEvent<OperationResult>> getOperationResults() {
+        return operationResults;
+    }
+
+    public void createEvent(@Nullable String title,
+                            @Nullable LocalTime startTime,
+                            @Nullable LocalTime endTime) {
+        if (!beginOperation()) {
+            return;
+        }
+        try {
+            createDailyEventUseCase.execute(title, startTime, endTime)
+                    .whenCompleteAsync((saved, throwable) -> finishOperation(throwable),
+                            mainExecutor);
+        } catch (RuntimeException throwable) {
+            finishOperation(throwable);
+        }
+    }
+
+    public void updateEvent(long id, @Nullable String title,
+                            @Nullable LocalTime startTime,
+                            @Nullable LocalTime endTime,
+                            boolean enabled) {
+        if (!beginOperation()) {
+            return;
+        }
+        try {
+            updateDailyEventUseCase.execute(id, title, startTime, endTime, enabled)
+                    .whenCompleteAsync((ignored, throwable) -> finishOperation(throwable),
+                            mainExecutor);
+        } catch (RuntimeException throwable) {
+            finishOperation(throwable);
+        }
     }
 
     public void deleteEvent(long id) {
@@ -97,18 +166,44 @@ public final class DailyScheduleViewModel extends ViewModel {
                 .whenCompleteAsync((ignored, throwable) -> postFailure(throwable), mainExecutor);
     }
 
+    private boolean beginOperation() {
+        synchronized (stateLock) {
+            if (operationInFlight) {
+                return false;
+            }
+            operationInFlight = true;
+        }
+        saving.postValue(true);
+        return true;
+    }
+
+    private void finishOperation(@Nullable Throwable throwable) {
+        synchronized (stateLock) {
+            operationInFlight = false;
+        }
+        saving.postValue(false);
+        if (throwable == null) {
+            operationResults.postValue(new UiEvent<>(OperationResult.success()));
+        } else {
+            operationResults.postValue(new UiEvent<>(
+                    OperationResult.error(messageResourceForThrowable(throwable))));
+        }
+    }
+
+    @StringRes
+    private static int messageResourceForThrowable(@NonNull Throwable throwable) {
+        Throwable cause = unwrap(throwable);
+        if (cause instanceof ValidationException) {
+            return messageResourceFor(((ValidationException) cause).getReason());
+        }
+        return R.string.error_generic;
+    }
+
     private void postFailure(@Nullable Throwable throwable) {
         if (throwable == null) {
             return;
         }
-        Throwable cause = unwrap(throwable);
-        int messageResource;
-        if (cause instanceof ValidationException) {
-            messageResource = messageResourceFor(((ValidationException) cause).getReason());
-        } else {
-            messageResource = R.string.error_generic;
-        }
-        messages.postValue(new UiEvent<>(messageResource));
+        messages.postValue(new UiEvent<>(messageResourceForThrowable(throwable)));
     }
 
     @NonNull

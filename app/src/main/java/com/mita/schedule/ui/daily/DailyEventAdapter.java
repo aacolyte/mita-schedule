@@ -1,5 +1,6 @@
 package com.mita.schedule.ui.daily;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
@@ -76,17 +77,21 @@ public final class DailyEventAdapter
         }
 
         void bind(@NonNull DailyEvent event) {
+            Context context = binding.getRoot().getContext();
+            String timeRange = TimeFormatter.formatRange(
+                    context, event.getStartTime(), event.getEndTime());
             binding.textTitle.setText(event.getTitle());
-            binding.textTimeRange.setText(TimeFormatter.formatRange(
-                    binding.getRoot().getContext(), event.getStartTime(), event.getEndTime()));
+            binding.textTimeRange.setText(timeRange);
+            binding.getRoot().setContentDescription(context.getString(
+                    R.string.event_item_content_description, event.getTitle(), timeRange));
 
             binding.switchEnabled.setOnCheckedChangeListener(null);
             binding.switchEnabled.setChecked(event.isEnabled());
             int switchDescription = event.isEnabled()
                     ? R.string.switch_disable_content_description
                     : R.string.switch_enable_content_description;
-            binding.switchEnabled.setContentDescription(binding.getRoot().getContext().getString(
-                    switchDescription, event.getTitle()));
+            binding.switchEnabled.setContentDescription(
+                    context.getString(switchDescription, event.getTitle()));
             binding.switchEnabled.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 if (isChecked != event.isEnabled()) {
                     listener.onEnabledChanged(event, isChecked);

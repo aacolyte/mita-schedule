@@ -28,6 +28,8 @@ public final class DailyScheduleFragment extends Fragment {
     private DailyEventAdapter adapter;
     @Nullable
     private Snackbar exactAlarmSnackbar;
+    private boolean loading = true;
+    private boolean hasEvents;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -63,6 +65,7 @@ public final class DailyScheduleFragment extends Fragment {
         binding.fabAddDaily.setOnClickListener(v -> showEditDialog(null));
 
         viewModel.getEvents().observe(getViewLifecycleOwner(), this::renderEvents);
+        viewModel.getLoading().observe(getViewLifecycleOwner(), this::renderLoading);
         viewModel.getMessages().observe(getViewLifecycleOwner(), messageEvent -> {
             Integer messageResource = messageEvent.getContentIfNotHandled();
             FragmentDailyScheduleBinding localBinding = binding;
@@ -116,13 +119,28 @@ public final class DailyScheduleFragment extends Fragment {
     }
 
     private void renderEvents(@Nullable List<DailyEvent> events) {
-        if (binding == null) {
+        if (adapter != null) {
+            adapter.submitList(events);
+        }
+        hasEvents = events != null && !events.isEmpty();
+        updateContentVisibility();
+    }
+
+    private void renderLoading(@Nullable Boolean isLoading) {
+        loading = Boolean.TRUE.equals(isLoading);
+        updateContentVisibility();
+    }
+
+    private void updateContentVisibility() {
+        FragmentDailyScheduleBinding localBinding = binding;
+        if (localBinding == null) {
             return;
         }
-        adapter.submitList(events);
-        boolean empty = events == null || events.isEmpty();
-        binding.emptyView.setVisibility(empty ? View.VISIBLE : View.GONE);
-        binding.recyclerDaily.setVisibility(empty ? View.GONE : View.VISIBLE);
+        localBinding.progressLoading.setVisibility(loading ? View.VISIBLE : View.GONE);
+        localBinding.recyclerDaily.setVisibility(
+                !loading && hasEvents ? View.VISIBLE : View.GONE);
+        localBinding.emptyView.setVisibility(
+                !loading && !hasEvents ? View.VISIBLE : View.GONE);
     }
 
     private void showEditDialog(@Nullable DailyEvent event) {

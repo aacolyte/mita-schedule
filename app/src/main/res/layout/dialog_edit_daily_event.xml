@@ -58,6 +58,18 @@
                 android:text="@string/label_end_time" />
         </LinearLayout>
 
+        <ProgressBar
+            android:id="@+id/progress_saving"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:contentDescription="@string/saving_event"
+            android:indeterminate="true"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
         <TextView
             android:id="@+id/text_error"
             android:layout_width="match_parent"
