@@ -6,13 +6,19 @@ import androidx.annotation.NonNull;
 
 import com.mita.schedule.data.db.AppDatabase;
 import com.mita.schedule.data.executors.AppExecutors;
+import com.mita.schedule.data.notification.AlarmManagerScheduler;
+import com.mita.schedule.data.notification.NotificationPublisher;
+import com.mita.schedule.data.notification.ScheduleRefresherImpl;
+import com.mita.schedule.data.notification.ScheduledAlarmRegistryImpl;
 import com.mita.schedule.data.repository.RoomDailyEventRepository;
 import com.mita.schedule.data.repository.RoomDateOverrideRepository;
 import com.mita.schedule.domain.repository.DailyEventReader;
 import com.mita.schedule.domain.repository.DateOverrideReader;
 import com.mita.schedule.domain.resolver.EffectiveScheduleResolver;
 import com.mita.schedule.domain.resolver.UnionSubtractPolicy;
+import com.mita.schedule.domain.scheduler.AlarmScheduler;
 import com.mita.schedule.domain.scheduler.ScheduleRefresher;
+import com.mita.schedule.domain.scheduler.ScheduledAlarmRegistry;
 import com.mita.schedule.domain.usecase.daily.CreateDailyEventUseCase;
 import com.mita.schedule.domain.usecase.daily.DeleteDailyEventUseCase;
 import com.mita.schedule.domain.usecase.daily.ObserveDailyEventsUseCase;
@@ -20,6 +26,7 @@ import com.mita.schedule.domain.usecase.daily.SetDailyEventEnabledUseCase;
 import com.mita.schedule.domain.usecase.daily.UpdateDailyEventUseCase;
 import com.mita.schedule.domain.usecase.override.CreateDateOverrideUseCase;
 import com.mita.schedule.domain.usecase.override.DeleteDateOverrideUseCase;
+import com.mita.schedule.domain.usecase.notification.RescheduleNotificationsUseCase;
 import com.mita.schedule.domain.usecase.override.UpdateDateOverrideUseCase;
 import com.mita.schedule.domain.usecase.schedule.GetEffectiveDayUseCase;
 import com.mita.schedule.domain.usecase.schedule.GetEffectiveRangeUseCase;
@@ -39,6 +46,10 @@ public final class AppContainer {
     private final DateOverrideReader dateOverrideReader;
     private final EffectiveScheduleResolver effectiveScheduleResolver;
     private final Supplier<Clock> clockSupplier;
+    private final AlarmScheduler alarmScheduler;
+    private final ScheduledAlarmRegistry scheduledAlarmRegistry;
+    private final NotificationPublisher notificationPublisher;
+    private final RescheduleNotificationsUseCase rescheduleNotificationsUseCase;
     private final ScheduleRefresher scheduleRefresher;
     private final CreateDailyEventUseCase createDailyEventUseCase;
     private final UpdateDailyEventUseCase updateDailyEventUseCase;
@@ -67,20 +78,33 @@ public final class AppContainer {
         effectiveScheduleResolver =
                 new EffectiveScheduleResolver(new UnionSubtractPolicy());
         clockSupplier = Clock::systemDefaultZone;
-        scheduleRefresher = NO_OP_REFRESHER;
+        alarmScheduler = new AlarmManagerScheduler(appContext, clockSupplier);
+        scheduledAlarmRegistry = new ScheduledAlarmRegistryImpl(appContext);
+        notificationPublisher = new NotificationPublisher(appContext);
+        rescheduleNotificationsUseCase = new RescheduleNotificationsUseCase(
+                dailyRepository, overrideRepository, effectiveScheduleResolver,
+                alarmScheduler, scheduledAlarmRegistry, clockSupplier);
+        scheduleRefresher = new ScheduleRefresherImpl(rescheduleNotificationsUseCase, executors);
 
-        createDailyEventUseCase = new CreateDailyEventUseCase(dailyRepository, scheduleRefresher);
-        updateDailyEventUseCase = new UpdateDailyEventUseCase(dailyRepository, scheduleRefresher);
-        deleteDailyEventUseCase = new DeleteDailyEventUseCase(dailyRepository, scheduleRefresher);
+        // Slice 7 replaces NO_OP_REFRESHER with scheduleRefresher below so that
+        // mutating use cases reschedule alarms automatically; Slice 6 keeps
+        // that wiring deferred. Receivers and Application already use the
+        // real scheduleRefresher via getScheduleRefresher().
+        createDailyEventUseCase =
+                new CreateDailyEventUseCase(dailyRepository, NO_OP_REFRESHER);
+        updateDailyEventUseCase =
+                new UpdateDailyEventUseCase(dailyRepository, NO_OP_REFRESHER);
+        deleteDailyEventUseCase =
+                new DeleteDailyEventUseCase(dailyRepository, NO_OP_REFRESHER);
         setDailyEventEnabledUseCase =
-                new SetDailyEventEnabledUseCase(dailyRepository, scheduleRefresher);
+                new SetDailyEventEnabledUseCase(dailyRepository, NO_OP_REFRESHER);
         observeDailyEventsUseCase = new ObserveDailyEventsUseCase(dailyRepository);
         createDateOverrideUseCase =
-                new CreateDateOverrideUseCase(overrideRepository, scheduleRefresher);
+                new CreateDateOverrideUseCase(overrideRepository, NO_OP_REFRESHER);
         updateDateOverrideUseCase =
-                new UpdateDateOverrideUseCase(overrideRepository, scheduleRefresher);
+                new UpdateDateOverrideUseCase(overrideRepository, NO_OP_REFRESHER);
         deleteDateOverrideUseCase =
-                new DeleteDateOverrideUseCase(overrideRepository, scheduleRefresher);
+                new DeleteDateOverrideUseCase(overrideRepository, NO_OP_REFRESHER);
         effectiveDayUseCase = new GetEffectiveDayUseCase(
                 dailyRepository, overrideRepository, effectiveScheduleResolver);
         effectiveRangeUseCase = new GetEffectiveRangeUseCase(
@@ -118,6 +142,26 @@ public final class AppContainer {
     @NonNull
     public ScheduleRefresher getScheduleRefresher() {
         return scheduleRefresher;
+    }
+
+    @NonNull
+    public AlarmScheduler getAlarmScheduler() {
+        return alarmScheduler;
+    }
+
+    @NonNull
+    public ScheduledAlarmRegistry getScheduledAlarmRegistry() {
+        return scheduledAlarmRegistry;
+    }
+
+    @NonNull
+    public NotificationPublisher getNotificationPublisher() {
+        return notificationPublisher;
+    }
+
+    @NonNull
+    public RescheduleNotificationsUseCase getRescheduleNotificationsUseCase() {
+        return rescheduleNotificationsUseCase;
     }
 
     @NonNull

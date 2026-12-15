@@ -37,6 +37,8 @@
     <string name="error_invalid_time_range">End time must be after start time</string>
     <string name="error_generic">Something went wrong. Please try again.</string>
 
+    <string name="notification_channel_name">Event reminders</string>
+    <string name="notification_channel_description">Reminders when events are about to start</string>
     <string name="notification_permission_denied">Notifications are off. You may miss event reminders.</string>
     <string name="exact_alarm_permission_required">Exact alarms are off. Reminders may be delayed.</string>
 </resources>

@@ -4,6 +4,7 @@ import android.app.Application;
 
 import androidx.annotation.NonNull;
 
+import com.mita.schedule.data.notification.NotificationChannels;
 import com.mita.schedule.di.AppContainer;
 
 public final class MitaScheduleApplication extends Application {
@@ -14,6 +15,7 @@ public final class MitaScheduleApplication extends Application {
     public void onCreate() {
         super.onCreate();
         container = new AppContainer(this);
+        NotificationChannels.create(this);
         container.getScheduleRefresher().refreshAsync();
     }
 
