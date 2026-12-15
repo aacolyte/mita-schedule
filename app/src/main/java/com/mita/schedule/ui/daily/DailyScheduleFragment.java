@@ -22,9 +22,12 @@ public final class DailyScheduleFragment extends Fragment {
 
     public static final String TAG = "DailyScheduleFragment";
 
+    @Nullable
     private FragmentDailyScheduleBinding binding;
     private DailyScheduleViewModel viewModel;
     private DailyEventAdapter adapter;
+    @Nullable
+    private Snackbar exactAlarmSnackbar;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -62,12 +65,54 @@ public final class DailyScheduleFragment extends Fragment {
         viewModel.getEvents().observe(getViewLifecycleOwner(), this::renderEvents);
         viewModel.getMessages().observe(getViewLifecycleOwner(), messageEvent -> {
             Integer messageResource = messageEvent.getContentIfNotHandled();
-            if (messageResource != null) {
-                Snackbar.make(binding.getRoot(), messageResource, Snackbar.LENGTH_LONG).show();
+            FragmentDailyScheduleBinding localBinding = binding;
+            if (messageResource != null && localBinding != null) {
+                Snackbar.make(localBinding.getRoot(), messageResource, Snackbar.LENGTH_LONG)
+                        .show();
             }
         });
 
-        ExactAlarmPermissionPrompter.promptIfNeeded(view);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        promptExactAlarmPermissionIfNeeded();
+    }
+
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (hidden) {
+            dismissExactAlarmSnackbar();
+        } else {
+            promptExactAlarmPermissionIfNeeded();
+        }
+    }
+
+    private void promptExactAlarmPermissionIfNeeded() {
+        dismissExactAlarmSnackbar();
+        // Tab switching uses hide()/show(), which does not pause/resume this
+        // fragment; never prompt from a hidden view — onHiddenChanged(false)
+        // prompts when the tab becomes visible again.
+        if (isHidden()) {
+            return;
+        }
+        FragmentDailyScheduleBinding localBinding = binding;
+        if (localBinding == null) {
+            return;
+        }
+        MainActivity activity = (MainActivity) requireActivity();
+        exactAlarmSnackbar = ExactAlarmPermissionPrompter.promptIfNeeded(
+                localBinding.getRoot(), activity.getAlarmScheduler());
+    }
+
+    private void dismissExactAlarmSnackbar() {
+        Snackbar current = exactAlarmSnackbar;
+        if (current != null) {
+            current.dismiss();
+            exactAlarmSnackbar = null;
+        }
     }
 
     private void renderEvents(@Nullable List<DailyEvent> events) {
@@ -87,7 +132,11 @@ public final class DailyScheduleFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        binding.recyclerDaily.setAdapter(null);
+        dismissExactAlarmSnackbar();
+        FragmentDailyScheduleBinding localBinding = binding;
+        if (localBinding != null) {
+            localBinding.recyclerDaily.setAdapter(null);
+        }
         binding = null;
         adapter = null;
         super.onDestroyView();

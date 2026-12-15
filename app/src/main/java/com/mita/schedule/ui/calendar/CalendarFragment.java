@@ -19,6 +19,7 @@ import com.mita.schedule.domain.model.DateOverrideEvent;
 import com.mita.schedule.domain.model.DaySchedule;
 import com.mita.schedule.domain.model.EffectiveEvent;
 import com.mita.schedule.domain.model.EffectiveSource;
+import com.mita.schedule.ui.common.ExactAlarmPermissionPrompter;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -43,6 +44,8 @@ public final class CalendarFragment extends Fragment {
     private EffectiveEventAdapter adapter;
     @Nullable
     private LocalDate selectedDate;
+    @Nullable
+    private Snackbar exactAlarmSnackbar;
     private boolean loading = true;
     private boolean hasEvents;
 
@@ -84,6 +87,7 @@ public final class CalendarFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        promptExactAlarmPermissionIfNeeded();
         Fragment restoredPicker = getChildFragmentManager().findFragmentByTag(DATE_PICKER_TAG);
         if (restoredPicker instanceof MaterialDatePicker<?>) {
             attachRestoredDatePicker(restoredPicker);
@@ -91,7 +95,43 @@ public final class CalendarFragment extends Fragment {
     }
 
     @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (hidden) {
+            dismissExactAlarmSnackbar();
+        } else {
+            promptExactAlarmPermissionIfNeeded();
+        }
+    }
+
+    private void promptExactAlarmPermissionIfNeeded() {
+        dismissExactAlarmSnackbar();
+        // Tab switching uses hide()/show(), which does not pause/resume this
+        // fragment; never prompt from a hidden view — onHiddenChanged(false)
+        // prompts when the tab becomes visible again.
+        if (isHidden()) {
+            return;
+        }
+        FragmentCalendarBinding localBinding = binding;
+        if (localBinding == null) {
+            return;
+        }
+        MainActivity activity = (MainActivity) requireActivity();
+        exactAlarmSnackbar = ExactAlarmPermissionPrompter.promptIfNeeded(
+                localBinding.getRoot(), activity.getAlarmScheduler());
+    }
+
+    private void dismissExactAlarmSnackbar() {
+        Snackbar current = exactAlarmSnackbar;
+        if (current != null) {
+            current.dismiss();
+            exactAlarmSnackbar = null;
+        }
+    }
+
+    @Override
     public void onDestroyView() {
+        dismissExactAlarmSnackbar();
         FragmentCalendarBinding localBinding = binding;
         if (localBinding != null) {
             localBinding.recyclerEffective.setAdapter(null);

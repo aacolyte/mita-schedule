@@ -16,6 +16,8 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.mita.schedule.databinding.ActivityMainBinding;
+import com.mita.schedule.di.AppContainer;
+import com.mita.schedule.domain.scheduler.AlarmScheduler;
 import com.mita.schedule.ui.calendar.CalendarFragment;
 import com.mita.schedule.ui.common.NotificationPermissionCoordinator;
 import com.mita.schedule.ui.daily.DailyScheduleFragment;
@@ -69,8 +71,18 @@ public class MainActivity extends AppCompatActivity {
 
     @NonNull
     public ViewModelProvider.Factory getViewModelFactory() {
+        return getContainer().getViewModelFactory();
+    }
+
+    @NonNull
+    public AlarmScheduler getAlarmScheduler() {
+        return getContainer().getAlarmScheduler();
+    }
+
+    @NonNull
+    private AppContainer getContainer() {
         MitaScheduleApplication application = (MitaScheduleApplication) getApplication();
-        return application.getContainer().getViewModelFactory();
+        return application.getContainer();
     }
 
     private void showDailySchedule() {
@@ -114,9 +126,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void onNotificationPermissionDenied() {
-        Snackbar.make(binding.getRoot(), R.string.notification_permission_denied,
+        ActivityMainBinding localBinding = binding;
+        if (localBinding == null) {
+            return;
+        }
+        Snackbar.make(localBinding.getRoot(), R.string.notification_permission_denied,
                         Snackbar.LENGTH_LONG)
-                .setAnchorView(binding.bottomNav)
+                .setAnchorView(localBinding.bottomNav)
                 .setAction(R.string.action_settings,
                         v -> NotificationPermissionCoordinator.openNotificationSettings(this))
                 .show();

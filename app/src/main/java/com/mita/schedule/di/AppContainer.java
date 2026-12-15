@@ -38,9 +38,6 @@ import java.util.function.Supplier;
 
 public final class AppContainer {
 
-    private static final ScheduleRefresher NO_OP_REFRESHER = () -> {
-    };
-
     private final AppExecutors executors;
     private final DailyEventReader dailyEventReader;
     private final DateOverrideReader dateOverrideReader;
@@ -86,25 +83,27 @@ public final class AppContainer {
                 alarmScheduler, scheduledAlarmRegistry, clockSupplier);
         scheduleRefresher = new ScheduleRefresherImpl(rescheduleNotificationsUseCase, executors);
 
-        // Slice 7 replaces NO_OP_REFRESHER with scheduleRefresher below so that
-        // mutating use cases reschedule alarms automatically; Slice 6 keeps
-        // that wiring deferred. Receivers and Application already use the
-        // real scheduleRefresher via getScheduleRefresher().
+        // Mutating use cases call scheduleRefresher.refreshAsync() on success
+        // (already part of their contracts); injecting the real refresher here
+        // completes the automatic rescheduling wiring. Construction order
+        // avoids cycles: ScheduleRefresherImpl depends directly only on
+        // RescheduleNotificationsUseCase and AppExecutors; the scheduler and
+        // registry are transitive via that use case.
         createDailyEventUseCase =
-                new CreateDailyEventUseCase(dailyRepository, NO_OP_REFRESHER);
+                new CreateDailyEventUseCase(dailyRepository, scheduleRefresher);
         updateDailyEventUseCase =
-                new UpdateDailyEventUseCase(dailyRepository, NO_OP_REFRESHER);
+                new UpdateDailyEventUseCase(dailyRepository, scheduleRefresher);
         deleteDailyEventUseCase =
-                new DeleteDailyEventUseCase(dailyRepository, NO_OP_REFRESHER);
+                new DeleteDailyEventUseCase(dailyRepository, scheduleRefresher);
         setDailyEventEnabledUseCase =
-                new SetDailyEventEnabledUseCase(dailyRepository, NO_OP_REFRESHER);
+                new SetDailyEventEnabledUseCase(dailyRepository, scheduleRefresher);
         observeDailyEventsUseCase = new ObserveDailyEventsUseCase(dailyRepository);
         createDateOverrideUseCase =
-                new CreateDateOverrideUseCase(overrideRepository, NO_OP_REFRESHER);
+                new CreateDateOverrideUseCase(overrideRepository, scheduleRefresher);
         updateDateOverrideUseCase =
-                new UpdateDateOverrideUseCase(overrideRepository, NO_OP_REFRESHER);
+                new UpdateDateOverrideUseCase(overrideRepository, scheduleRefresher);
         deleteDateOverrideUseCase =
-                new DeleteDateOverrideUseCase(overrideRepository, NO_OP_REFRESHER);
+                new DeleteDateOverrideUseCase(overrideRepository, scheduleRefresher);
         effectiveDayUseCase = new GetEffectiveDayUseCase(
                 dailyRepository, overrideRepository, effectiveScheduleResolver);
         effectiveRangeUseCase = new GetEffectiveRangeUseCase(
