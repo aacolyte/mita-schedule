@@ -2,6 +2,8 @@ package com.mita.schedule.domain.model;
 
 import androidx.annotation.NonNull;
 
+import com.mita.schedule.domain.common.TitleRules;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Objects;
@@ -20,12 +22,9 @@ public final class DateOverrideEvent {
                               @NonNull LocalTime startTime, @NonNull LocalTime endTime) {
         this.id = id;
         this.date = Objects.requireNonNull(date, "date must not be null");
-        this.title = Objects.requireNonNull(title, "title must not be null");
+        this.title = TitleRules.normalize(title);
         this.startTime = Objects.requireNonNull(startTime, "startTime must not be null");
         this.endTime = Objects.requireNonNull(endTime, "endTime must not be null");
-        if (title.trim().isEmpty()) {
-            throw new IllegalArgumentException("title must not be blank");
-        }
         if (!endTime.isAfter(startTime)) {
             throw new IllegalArgumentException("endTime must be after startTime");
         }
@@ -39,6 +38,9 @@ public final class DateOverrideEvent {
 
     @NonNull
     public DateOverrideEvent withId(long id) {
+        if (id < 0) {
+            throw new IllegalArgumentException("id must not be negative");
+        }
         return new DateOverrideEvent(id, date, title, startTime, endTime);
     }
 

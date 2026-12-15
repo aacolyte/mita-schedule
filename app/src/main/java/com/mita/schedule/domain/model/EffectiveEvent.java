@@ -2,6 +2,8 @@ package com.mita.schedule.domain.model;
 
 import androidx.annotation.NonNull;
 
+import com.mita.schedule.domain.common.TitleRules;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -44,21 +46,28 @@ public final class EffectiveEvent {
                           @NonNull LocalTime startTime, @NonNull LocalTime endTime,
                           @NonNull EffectiveSource source, long sourceId) {
         this.date = Objects.requireNonNull(date, "date must not be null");
-        this.title = Objects.requireNonNull(title, "title must not be null");
+        this.title = TitleRules.normalize(title);
         this.startTime = Objects.requireNonNull(startTime, "startTime must not be null");
         this.endTime = Objects.requireNonNull(endTime, "endTime must not be null");
         this.source = Objects.requireNonNull(source, "source must not be null");
-        if (title.trim().isEmpty()) {
-            throw new IllegalArgumentException("title must not be blank");
-        }
         if (!endTime.isAfter(startTime)) {
             throw new IllegalArgumentException("endTime must be after startTime");
+        }
+        if (sourceId < 0) {
+            throw new IllegalArgumentException("sourceId must not be negative");
         }
         this.sourceId = sourceId;
     }
 
     private static int sourceRank(EffectiveSource source) {
-        return source == EffectiveSource.OVERRIDE ? 0 : 1;
+        switch (source) {
+            case OVERRIDE:
+                return 0;
+            case DAILY:
+                return 1;
+            default:
+                throw new IllegalArgumentException("Unsupported source: " + source);
+        }
     }
 
     @NonNull

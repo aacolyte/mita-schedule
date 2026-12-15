@@ -10,6 +10,7 @@
 - **Concurrency:** `ExecutorService` / `CompletableFuture` or RxJava / Guava `ListenableFuture` (never block the main UI thread).
 - **Free & Open-Source Libraries Only:** Use strictly free, open-source libraries with permissive or standard open-source licenses (e.g., Apache 2.0, MIT, BSD). Never introduce paid SDKs, commercial-only libraries, paid tiers/API keys, or proprietary libraries requiring paid licensing. Always verify license compatibility before adding a dependency to `app/build.gradle.kts`.
 - - **Architecture Blueprint:** Refer to `docs/architecture.md` as the single source of truth for package layout, domain contracts, database schema, and vertical-slice implementation order.
+- **Automated Review & Fix Loop:** After implementing or modifying code for a slice, invoke the `reviewer` subagent to inspect the changes against `AGENTS.md` and `docs/architecture.md`. If the `reviewer` reports issues, fix them in the main agent and re-run `reviewer` until no blocking issues remain.
 
 ## 2. SOLID & Clean Code Rules
 - **S (Single Responsibility):** ViewModels manage UI state only; UseCases hold one business rule each; Mappers convert data models; Adapters only bind views.

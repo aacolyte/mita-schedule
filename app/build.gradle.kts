@@ -44,6 +44,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.constraintlayout)
+    compileOnly(libs.androidx.annotation)
     implementation(libs.androidx.core)
     implementation(libs.androidx.room.runtime)
     annotationProcessor(libs.androidx.room.compiler)

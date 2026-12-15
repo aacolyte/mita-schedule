@@ -2,11 +2,11 @@ package com.mita.schedule.domain.validation;
 
 import androidx.annotation.Nullable;
 
+import com.mita.schedule.domain.common.TitleRules;
+
 import java.time.LocalTime;
 
 public final class EventValidator {
-
-    private static final int MAX_TITLE_LENGTH = 120;
 
     private EventValidator() {
     }
@@ -16,7 +16,7 @@ public final class EventValidator {
             throw new ValidationException(ValidationException.Reason.TITLE_REQUIRED);
         }
         String trimmed = title.trim();
-        if (trimmed.isEmpty() || trimmed.length() > MAX_TITLE_LENGTH) {
+        if (trimmed.isEmpty() || trimmed.length() > TitleRules.MAX_TITLE_LENGTH) {
             throw new ValidationException(ValidationException.Reason.TITLE_REQUIRED);
         }
     }

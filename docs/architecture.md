@@ -90,7 +90,8 @@ com.mita.schedule
 ├─ domain/                               Pure Java. No android.*, no Room, no LiveData.
 │  ├─ common/
 │  │  ├─ Cancellable.java                One-method unsubscribe handle (ISP)
-│  │  └─ DataListener.java               One-method observer (ISP)
+│  │  ├─ DataListener.java               One-method observer (ISP)
+│  │  └─ TitleRules.java                 Shared title trim/length invariants (models + validator)
 │  ├─ model/
 │  │  ├─ DailyEvent.java                 Immutable recurring template
 │  │  ├─ DateOverrideEvent.java          Immutable date-specific busy event
@@ -186,6 +187,8 @@ Test tree:
 
 ```
 app/src/test/java/com/mita/schedule/
+├─ domain/model/DomainModelsTest.java
+├─ domain/model/ReminderTest.java
 ├─ domain/resolver/EffectiveScheduleResolverTest.java
 ├─ domain/resolver/UnionSubtractPolicyTest.java
 ├─ domain/validation/EventValidatorTest.java
@@ -272,6 +275,8 @@ public final class EventValidator {
     public static void requireValidTimeRange(@Nullable LocalTime s, @Nullable LocalTime e); // end.isAfter(start)
 }
 ```
+
+`TitleRules` (`domain/common`) owns the 120-character limit and trim normalization shared by the model constructors and `EventValidator`.
 
 ### 3.2 Repository interfaces
 

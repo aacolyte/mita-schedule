@@ -219,6 +219,19 @@ public class EffectiveScheduleResolverTest {
                 () -> schedule.getEvents().add(schedule.getEvents().get(0)));
     }
 
+    @Test
+    public void overlapPolicyReceivesUnmodifiableBlockers() {
+        OverlapPolicy mutatingPolicy = (base, blockers) -> {
+            blockers.clear();
+            return Collections.singletonList(base);
+        };
+        EffectiveScheduleResolver mutatingResolver = new EffectiveScheduleResolver(mutatingPolicy);
+
+        assertThrows(UnsupportedOperationException.class, () -> mutatingResolver.resolve(DATE,
+                Collections.singletonList(daily(1L, "Work", 9, 0, 12, 0, true)),
+                Collections.singletonList(override(2L, "Busy", 10, 0, 11, 0))));
+    }
+
     private static LocalTime time(int hour, int minute) {
         return LocalTime.of(hour, minute);
     }

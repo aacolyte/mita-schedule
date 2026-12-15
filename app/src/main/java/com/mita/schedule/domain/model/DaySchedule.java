@@ -15,8 +15,11 @@ public final class DaySchedule {
 
     public DaySchedule(@NonNull LocalDate date, @NonNull List<EffectiveEvent> events) {
         this.date = Objects.requireNonNull(date, "date must not be null");
-        List<EffectiveEvent> sorted = new ArrayList<>(
-                Objects.requireNonNull(events, "events must not be null"));
+        List<EffectiveEvent> source = Objects.requireNonNull(events, "events must not be null");
+        List<EffectiveEvent> sorted = new ArrayList<>(source.size());
+        for (EffectiveEvent event : source) {
+            sorted.add(Objects.requireNonNull(event, "event must not be null"));
+        }
         sorted.sort(EffectiveEvent.ORDER);
         this.events = Collections.unmodifiableList(sorted);
     }

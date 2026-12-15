@@ -2,8 +2,12 @@ package com.mita.schedule.domain.model;
 
 import androidx.annotation.NonNull;
 
+import com.mita.schedule.domain.common.TitleRules;
+
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.Objects;
 
 public final class Reminder {
@@ -17,11 +21,14 @@ public final class Reminder {
     private Reminder(@NonNull String reminderId, @NonNull LocalDateTime triggerAt,
                      @NonNull String title, @NonNull LocalTime startTime,
                      @NonNull LocalTime endTime) {
-        this.reminderId = Objects.requireNonNull(reminderId, "reminderId must not be null");
+        this.reminderId = requireValidReminderId(reminderId);
         this.triggerAt = Objects.requireNonNull(triggerAt, "triggerAt must not be null");
-        this.title = Objects.requireNonNull(title, "title must not be null");
+        this.title = TitleRules.normalize(title);
         this.startTime = Objects.requireNonNull(startTime, "startTime must not be null");
         this.endTime = Objects.requireNonNull(endTime, "endTime must not be null");
+        if (!endTime.isAfter(startTime)) {
+            throw new IllegalArgumentException("endTime must be after startTime");
+        }
     }
 
     @NonNull
@@ -31,6 +38,39 @@ public final class Reminder {
         String reminderId = prefix + ":" + event.getSourceId() + ":" + event.getDate();
         return new Reminder(reminderId, event.startDateTime(), event.getTitle(),
                 event.getStartTime(), event.getEndTime());
+    }
+
+    @NonNull
+    private static String requireValidReminderId(@NonNull String reminderId) {
+        String value = Objects.requireNonNull(reminderId, "reminderId must not be null");
+        int firstColon = value.indexOf(':');
+        int lastColon = value.lastIndexOf(':');
+        if (firstColon <= 0 || firstColon == lastColon) {
+            throw new IllegalArgumentException("reminderId must use <source>:<rowId>:<date>");
+        }
+        String source = value.substring(0, firstColon);
+        if (!"daily".equals(source) && !"override".equals(source)) {
+            throw new IllegalArgumentException("reminderId source must be daily or override");
+        }
+        String rowId = value.substring(firstColon + 1, lastColon);
+        if (rowId.isEmpty()) {
+            throw new IllegalArgumentException("reminderId rowId must not be empty");
+        }
+        for (int i = 0; i < rowId.length(); i++) {
+            if (!Character.isDigit(rowId.charAt(i))) {
+                throw new IllegalArgumentException("reminderId rowId must be numeric");
+            }
+        }
+        String date = value.substring(lastColon + 1);
+        if (date.isEmpty()) {
+            throw new IllegalArgumentException("reminderId date must not be empty");
+        }
+        try {
+            LocalDate.parse(date);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("reminderId date must be ISO yyyy-MM-dd", e);
+        }
+        return value;
     }
 
     @NonNull

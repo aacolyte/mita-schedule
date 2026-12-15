@@ -11,6 +11,7 @@ import com.mita.schedule.domain.model.TimeRange;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -31,16 +32,19 @@ public final class EffectiveScheduleResolver {
         Objects.requireNonNull(overrides, "overrides must not be null");
 
         List<DateOverrideEvent> applicable = new ArrayList<>();
-        List<TimeRange> blockers = new ArrayList<>();
+        List<TimeRange> rawBlockers = new ArrayList<>();
         for (DateOverrideEvent override : overrides) {
+            Objects.requireNonNull(override, "override must not be null");
             if (date.equals(override.getDate())) {
                 applicable.add(override);
-                blockers.add(new TimeRange(override.getStartTime(), override.getEndTime()));
+                rawBlockers.add(new TimeRange(override.getStartTime(), override.getEndTime()));
             }
         }
+        List<TimeRange> blockers = Collections.unmodifiableList(rawBlockers);
 
         List<EffectiveEvent> result = new ArrayList<>();
         for (DailyEvent daily : dailyEvents) {
+            Objects.requireNonNull(daily, "dailyEvent must not be null");
             if (!daily.isEnabled()) {
                 continue;
             }
