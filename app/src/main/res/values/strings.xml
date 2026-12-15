@@ -10,6 +10,17 @@
     <string name="switch_disable_content_description">Disable %1$s</string>
     <string name="time_range_separator">–</string>
 
+    <string name="calendar_empty_state">No events on this date. Tap + to add an override.</string>
+    <string name="fab_add_override">Add override</string>
+    <string name="action_pick_date">Select date</string>
+    <string name="date_picker_title">Select date</string>
+    <string name="source_daily">Daily</string>
+    <string name="source_override">Override</string>
+    <string name="dialog_title_create_override">New override</string>
+    <string name="dialog_title_edit_override">Edit override</string>
+    <string name="loading_events">Loading schedule</string>
+    <string name="saving_override">Saving override</string>
+
     <string name="dialog_title_create">New daily event</string>
     <string name="dialog_title_edit">Edit daily event</string>
     <string name="label_title">Title</string>

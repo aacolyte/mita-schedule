@@ -4,15 +4,19 @@ import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.mita.schedule.databinding.ActivityMainBinding;
+import com.mita.schedule.ui.calendar.CalendarFragment;
 import com.mita.schedule.ui.common.NotificationPermissionCoordinator;
 import com.mita.schedule.ui.daily.DailyScheduleFragment;
 
@@ -36,16 +40,30 @@ public class MainActivity extends AppCompatActivity {
         });
 
         binding.bottomNav.setOnItemSelectedListener(item -> {
-            if (item.getItemId() != R.id.nav_daily) {
-                return false;
+            int itemId = item.getItemId();
+            if (itemId == R.id.nav_daily) {
+                showDailySchedule();
+                return true;
             }
-            showDailySchedule();
-            return true;
+            if (itemId == R.id.nav_calendar) {
+                showCalendar();
+                return true;
+            }
+            return false;
         });
-        showDailySchedule();
 
         if (savedInstanceState == null) {
+            showDailySchedule();
             notificationPermissionCoordinator.requestIfNeeded(this);
+        } else {
+            Fragment visible = findVisibleFragment();
+            if (visible instanceof CalendarFragment) {
+                binding.bottomNav.setSelectedItemId(R.id.nav_calendar);
+            } else if (visible == null) {
+                showDailySchedule();
+            } else {
+                binding.bottomNav.setSelectedItemId(R.id.nav_daily);
+            }
         }
     }
 
@@ -56,15 +74,43 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showDailySchedule() {
+        showFragment(DailyScheduleFragment.TAG, new DailyScheduleFragment());
+    }
+
+    private void showCalendar() {
+        showFragment(CalendarFragment.TAG, new CalendarFragment());
+    }
+
+    private void showFragment(@NonNull String tag, @NonNull Fragment newFragment) {
         FragmentManager fragmentManager = getSupportFragmentManager();
-        if (fragmentManager.findFragmentById(R.id.fragment_container) != null) {
-            return;
+        Fragment target = fragmentManager.findFragmentByTag(tag);
+        FragmentTransaction transaction =
+                fragmentManager.beginTransaction().setReorderingAllowed(true);
+        if (target == null) {
+            target = newFragment;
+            transaction.add(R.id.fragment_container, target, tag);
         }
-        fragmentManager.beginTransaction()
-                .setReorderingAllowed(true)
-                .replace(R.id.fragment_container, new DailyScheduleFragment(),
-                        DailyScheduleFragment.TAG)
-                .commit();
+        for (Fragment fragment : fragmentManager.getFragments()) {
+            if (fragment != null && fragment != target && !fragment.isHidden()) {
+                transaction.hide(fragment);
+            }
+        }
+        if (target.isHidden()) {
+            transaction.show(target);
+        }
+        if (!transaction.isEmpty()) {
+            transaction.commitNow();
+        }
+    }
+
+    @Nullable
+    private Fragment findVisibleFragment() {
+        for (Fragment fragment : getSupportFragmentManager().getFragments()) {
+            if (fragment != null && fragment.isAdded() && !fragment.isHidden()) {
+                return fragment;
+            }
+        }
+        return null;
     }
 
     private void onNotificationPermissionDenied() {
