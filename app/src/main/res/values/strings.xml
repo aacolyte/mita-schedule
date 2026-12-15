@@ -1,3 +1,31 @@
 <resources>
     <string name="app_name">mita-schedule</string>
+
+    <string name="nav_daily">Daily</string>
+    <string name="nav_calendar">Calendar</string>
+
+    <string name="daily_empty_state">No daily events yet. Tap + to add one.</string>
+    <string name="fab_add_daily">Add daily event</string>
+    <string name="switch_enable_content_description">Enable %1$s</string>
+    <string name="switch_disable_content_description">Disable %1$s</string>
+    <string name="time_range_separator">–</string>
+
+    <string name="dialog_title_create">New daily event</string>
+    <string name="dialog_title_edit">Edit daily event</string>
+    <string name="label_title">Title</string>
+    <string name="label_start_time">Start time</string>
+    <string name="label_end_time">End time</string>
+    <string name="time_button_label">%1$s: %2$s</string>
+
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_settings">Settings</string>
+
+    <string name="error_title_required">Title is required</string>
+    <string name="error_invalid_time_range">End time must be after start time</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+
+    <string name="notification_permission_denied">Notifications are off. You may miss event reminders.</string>
+    <string name="exact_alarm_permission_required">Exact alarms are off. Reminders may be delayed.</string>
 </resources>

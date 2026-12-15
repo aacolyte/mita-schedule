@@ -1,0 +1,95 @@
+package com.mita.schedule.ui.daily;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.google.android.material.snackbar.Snackbar;
+import com.mita.schedule.MainActivity;
+import com.mita.schedule.databinding.FragmentDailyScheduleBinding;
+import com.mita.schedule.domain.model.DailyEvent;
+import com.mita.schedule.ui.common.ExactAlarmPermissionPrompter;
+
+import java.util.List;
+
+public final class DailyScheduleFragment extends Fragment {
+
+    public static final String TAG = "DailyScheduleFragment";
+
+    private FragmentDailyScheduleBinding binding;
+    private DailyScheduleViewModel viewModel;
+    private DailyEventAdapter adapter;
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        MainActivity activity = (MainActivity) requireActivity();
+        viewModel = new ViewModelProvider(this, activity.getViewModelFactory())
+                .get(DailyScheduleViewModel.class);
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        binding = FragmentDailyScheduleBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        adapter = new DailyEventAdapter(new DailyEventAdapter.Listener() {
+            @Override
+            public void onEventClicked(@NonNull DailyEvent event) {
+                showEditDialog(event);
+            }
+
+            @Override
+            public void onEnabledChanged(@NonNull DailyEvent event, boolean enabled) {
+                viewModel.setEventEnabled(event.getId(), enabled);
+            }
+        });
+        binding.recyclerDaily.setAdapter(adapter);
+        binding.fabAddDaily.setOnClickListener(v -> showEditDialog(null));
+
+        viewModel.getEvents().observe(getViewLifecycleOwner(), this::renderEvents);
+        viewModel.getMessages().observe(getViewLifecycleOwner(), messageEvent -> {
+            Integer messageResource = messageEvent.getContentIfNotHandled();
+            if (messageResource != null) {
+                Snackbar.make(binding.getRoot(), messageResource, Snackbar.LENGTH_LONG).show();
+            }
+        });
+
+        ExactAlarmPermissionPrompter.promptIfNeeded(view);
+    }
+
+    private void renderEvents(@Nullable List<DailyEvent> events) {
+        if (binding == null) {
+            return;
+        }
+        adapter.submitList(events);
+        boolean empty = events == null || events.isEmpty();
+        binding.emptyView.setVisibility(empty ? View.VISIBLE : View.GONE);
+        binding.recyclerDaily.setVisibility(empty ? View.GONE : View.VISIBLE);
+    }
+
+    private void showEditDialog(@Nullable DailyEvent event) {
+        DailyEventEditDialogFragment.newInstance(event)
+                .show(getChildFragmentManager(), DailyEventEditDialogFragment.TAG);
+    }
+
+    @Override
+    public void onDestroyView() {
+        binding.recyclerDaily.setAdapter(null);
+        binding = null;
+        adapter = null;
+        super.onDestroyView();
+    }
+}

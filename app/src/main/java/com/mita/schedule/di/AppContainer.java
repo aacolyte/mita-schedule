@@ -51,6 +51,7 @@ public final class AppContainer {
     private final GetEffectiveDayUseCase effectiveDayUseCase;
     private final GetEffectiveRangeUseCase effectiveRangeUseCase;
     private final ObserveEffectiveDayUseCase observeEffectiveDayUseCase;
+    private final ViewModelFactory viewModelFactory;
 
     public AppContainer(@NonNull Context context) {
         Context appContext = Objects.requireNonNull(context, "context must not be null")
@@ -86,6 +87,7 @@ public final class AppContainer {
                 dailyRepository, overrideRepository, effectiveScheduleResolver);
         observeEffectiveDayUseCase = new ObserveEffectiveDayUseCase(
                 dailyRepository, overrideRepository, effectiveScheduleResolver);
+        viewModelFactory = new ViewModelFactory(this);
     }
 
     @NonNull
@@ -171,5 +173,10 @@ public final class AppContainer {
     @NonNull
     public ObserveEffectiveDayUseCase getObserveEffectiveDayUseCase() {
         return observeEffectiveDayUseCase;
+    }
+
+    @NonNull
+    public ViewModelFactory getViewModelFactory() {
+        return viewModelFactory;
     }
 }
