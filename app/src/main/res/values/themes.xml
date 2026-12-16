@@ -1,9 +1,46 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.Mitaschedule" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <!-- Base application theme: always-dark Material 3 (Slice 9 references). -->
+    <style name="Base.Theme.Mitaschedule" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/accent_violet</item>
+        <item name="colorOnPrimary">@color/text_on_accent</item>
+        <item name="colorPrimaryContainer">@color/surface_card_alt</item>
+        <item name="colorOnPrimaryContainer">@color/text_primary</item>
+        <item name="colorSecondary">@color/lavender</item>
+        <item name="colorOnSecondary">@color/bg_primary</item>
+        <item name="colorSecondaryContainer">@color/chip_override_background</item>
+        <item name="colorOnSecondaryContainer">@color/text_on_accent</item>
+        <item name="colorSurface">@color/bg_primary</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSurfaceVariant">@color/surface_card</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/stroke_card</item>
+        <item name="colorError">@color/error_text</item>
+        <item name="colorOnError">@color/text_on_accent</item>
+        <item name="android:windowBackground">@color/bg_primary</item>
+        <item name="android:statusBarColor">@color/bg_primary</item>
+        <item name="android:navigationBarColor">@color/bg_primary</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:ignore="NewApi">false</item>
+        <item name="materialAlertDialogTheme">@style/Theme.Mitaschedule.AlertDialog</item>
     </style>
 
     <style name="Theme.Mitaschedule" parent="Base.Theme.Mitaschedule" />
+
+    <!-- Pill shape for the Daily/Override source chip. -->
+    <style name="MitascheduleChipPill">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <!-- Dark rounded dialog surface used by both edit dialogs. -->
+    <style name="Theme.Mitaschedule.AlertDialog" parent="Theme.Material3.Dark.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_dialog_surface</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="colorPrimary">@color/accent_violet</item>
+        <item name="colorSurface">@color/surface_card</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSurfaceVariant">@color/surface_card_alt</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+    </style>
 </resources>

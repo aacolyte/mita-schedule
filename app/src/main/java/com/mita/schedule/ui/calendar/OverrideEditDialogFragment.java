@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -159,7 +160,11 @@ public final class OverrideEditDialogFragment extends DialogFragment {
 
         AlertDialog dialog = builder.create();
         dialog.setOnShowListener(shownDialog -> {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> save());
+            Button positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            positiveButton.setBackgroundResource(R.drawable.bg_dialog_primary_button);
+            positiveButton.setTextColor(ContextCompat.getColorStateList(
+                    requireContext(), R.color.dialog_primary_text));
+            positiveButton.setOnClickListener(v -> save());
             if (overrideId != 0L) {
                 Button deleteButton = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
                 deleteButton.setOnClickListener(v -> delete());

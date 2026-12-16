@@ -20,7 +20,9 @@
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/label_title">
+            android:hint="@string/label_title"
+            app:boxStrokeColor="@color/text_input_stroke"
+            app:hintTextColor="@color/text_secondary">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/input_title"
@@ -45,7 +47,11 @@
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:maxLines="1"
-                android:text="@string/label_start_time" />
+                android:text="@string/label_start_time"
+                android:textColor="@color/lavender"
+                app:cornerRadius="24dp"
+                app:strokeColor="@color/accent_violet"
+                app:strokeWidth="1dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_end_time"
@@ -55,7 +61,11 @@
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:maxLines="1"
-                android:text="@string/label_end_time" />
+                android:text="@string/label_end_time"
+                android:textColor="@color/lavender"
+                app:cornerRadius="24dp"
+                app:strokeColor="@color/accent_violet"
+                app:strokeWidth="1dp" />
         </LinearLayout>
 
         <ProgressBar
@@ -66,6 +76,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="8dp"
             android:contentDescription="@string/saving_override"
+            android:indeterminateTint="@color/accent_violet"
             android:indeterminate="true"
             android:visibility="gone"
             tools:visibility="visible" />
@@ -76,7 +87,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorError"
+            android:textColor="@color/error_text"
             android:visibility="gone"
             tools:text="End time must be after start time"
             tools:visibility="visible" />

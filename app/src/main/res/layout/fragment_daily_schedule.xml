@@ -10,11 +10,83 @@
         android:id="@+id/recycler_daily"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_marginTop="112dp"
+        android:clipToOutline="true"
         android:clipToPadding="false"
         android:paddingTop="8dp"
         android:paddingBottom="96dp"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         tools:listitem="@layout/item_daily_event" />
+
+    <!-- After the RecyclerView so the pinned title draws above scrolling
+         cards while the doodle background remains visible behind it. -->
+    <FrameLayout
+        android:id="@+id/header_daily"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginTop="28dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingStart="24dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="8dp">
+
+        <LinearLayout
+            android:id="@+id/header_daily_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="top|start"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/header_daily_title_row"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <TextView
+                    android:id="@+id/text_daily_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="true"
+                    android:text="@string/screen_daily_title"
+                    android:textColor="@color/text_primary"
+                    android:textSize="27sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/image_daily_sparkles"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="8dp"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_sparkles" />
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/text_daily_subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:includeFontPadding="true"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
+                tools:text="Wednesday, Dec 16 • 3 active tasks" />
+
+        </LinearLayout>
+
+    </FrameLayout>
 
     <ProgressBar
         android:id="@+id/progress_loading"
@@ -23,6 +95,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:contentDescription="@string/loading_events"
+        android:indeterminateTint="@color/accent_violet"
         android:indeterminate="true"
         android:visibility="gone"
         tools:visibility="visible" />
@@ -36,17 +109,20 @@
         android:padding="32dp"
         android:text="@string/daily_empty_state"
         android:textAppearance="?attr/textAppearanceBodyLarge"
-        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textColor="@color/text_secondary"
         android:visibility="gone"
         tools:visibility="visible" />
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
+    <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/fab_add_daily"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
         android:layout_gravity="bottom|end"
         android:layout_margin="24dp"
+        android:background="@drawable/bg_fab_gradient_ripple"
         android:contentDescription="@string/fab_add_daily"
+        android:elevation="6dp"
+        android:scaleType="center"
         android:src="@drawable/ic_add" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -98,6 +99,18 @@ public final class EffectiveEventAdapter
             boolean isOverride = event.getSource() == EffectiveSource.OVERRIDE;
             int sourceText = isOverride ? R.string.source_override : R.string.source_daily;
             binding.chipSource.setText(sourceText);
+            if (isOverride) {
+                binding.chipSource.setChipBackgroundColorResource(
+                        R.color.chip_override_background);
+                binding.chipSource.setChipStrokeColorResource(R.color.chip_override_background);
+                binding.chipSource.setTextColor(
+                        ContextCompat.getColor(context, R.color.text_on_accent));
+            } else {
+                binding.chipSource.setChipBackgroundColorResource(R.color.chip_daily_background);
+                binding.chipSource.setChipStrokeColorResource(R.color.stroke_card);
+                binding.chipSource.setTextColor(
+                        ContextCompat.getColor(context, R.color.chip_daily_text));
+            }
             binding.getRoot().setClickable(isOverride);
             binding.getRoot().setFocusable(isOverride);
             if (isOverride) {

@@ -28,6 +28,7 @@ public final class ViewModelFactory implements ViewModelProvider.Factory {
                     container.getUpdateDailyEventUseCase(),
                     container.getDeleteDailyEventUseCase(),
                     container.getSetDailyEventEnabledUseCase(),
+                    container.getClockSupplier(),
                     container.getExecutors().main());
         }
         if (modelClass.isAssignableFrom(CalendarViewModel.class)) {

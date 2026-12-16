@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark charcoal + purple-indigo palette (Slice 9 references). -->
+    <color name="bg_primary">#18181B</color>
+    <color name="surface_bottom_nav">#1F1F24</color>
+    <!-- ~90% opacity charcoal so the doodle tile peeks through cards. -->
+    <color name="surface_card">#E622222A</color>
+    <color name="surface_card_alt">#2A2A32</color>
+    <color name="stroke_card">#3A3A44</color>
+
+    <color name="accent_violet">#7C3AED</color>
+    <color name="accent_purple_start">#6D3B9E</color>
+    <color name="accent_indigo_end">#2E2A78</color>
+    <color name="lavender">#C4B5FD</color>
+    <color name="sparkle_primary">#8B5CF6</color>
+    <color name="sparkle_secondary">#A855F7</color>
+
+    <color name="text_primary">#F4F4F5</color>
+    <color name="text_on_accent">#FFFFFF</color>
+    <color name="text_secondary">#A1A1AA</color>
+
+    <color name="chip_daily_background">#2A2A32</color>
+    <color name="chip_daily_text">#C4B5FD</color>
+    <color name="chip_override_background">#6D28D9</color>
+
+    <color name="select_date_background">#251F33</color>
+    <color name="select_date_stroke">#8B7BB8</color>
+
+    <color name="switch_thumb_checked">#C4B5FD</color>
+    <color name="switch_thumb_unchecked">#A1A1AA</color>
+    <color name="switch_track_checked">#7C3AED</color>
+    <color name="switch_track_unchecked">#3F3F46</color>
+
+    <color name="error_text">#F87171</color>
+    <color name="ripple_light">#33FFFFFF</color>
+</resources>

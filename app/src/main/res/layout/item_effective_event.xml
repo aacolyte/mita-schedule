@@ -7,7 +7,12 @@
     android:layout_marginStart="16dp"
     android:layout_marginTop="6dp"
     android:layout_marginEnd="16dp"
-    android:layout_marginBottom="6dp">
+    android:layout_marginBottom="6dp"
+    app:cardBackgroundColor="@color/surface_card"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/stroke_card"
+    app:strokeWidth="1dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -26,6 +31,7 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="@color/text_primary"
             app:layout_constraintEnd_toStartOf="@id/chip_source"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
@@ -38,7 +44,7 @@
             android:layout_marginTop="4dp"
             android:layout_marginEnd="8dp"
             android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textColor="@color/text_secondary"
             app:layout_constraintEnd_toStartOf="@id/chip_source"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/text_title"
@@ -51,7 +57,11 @@
             android:clickable="false"
             android:focusable="false"
             android:text="@string/source_daily"
+            android:textColor="@color/chip_daily_text"
+            app:chipBackgroundColor="@color/chip_daily_background"
+            app:chipStrokeColor="@color/stroke_card"
             app:chipStrokeWidth="1dp"
+            app:shapeAppearanceOverlay="@style/MitascheduleChipPill"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:text="Daily" />

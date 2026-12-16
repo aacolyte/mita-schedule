@@ -21,10 +21,15 @@ import com.mita.schedule.domain.usecase.daily.ObserveDailyEventsUseCase;
 import com.mita.schedule.domain.usecase.daily.SetDailyEventEnabledUseCase;
 import com.mita.schedule.domain.usecase.daily.UpdateDailyEventUseCase;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.After;
 import org.junit.Before;
@@ -34,6 +39,8 @@ public class DailyScheduleViewModelTest {
 
     private FakeDailyEventReader dailyReader;
     private FakeDailyEventWriter dailyWriter;
+    private final AtomicReference<Clock> clockRef = new AtomicReference<>(
+            Clock.fixed(Instant.parse("2026-12-16T10:00:00Z"), ZoneOffset.UTC));
 
     @Before
     public void setUp() {
@@ -59,6 +66,47 @@ public class DailyScheduleViewModelTest {
 
         assertEquals(Boolean.FALSE, viewModel.getLoading().getValue());
         assertEquals(List.of(event), viewModel.getEvents().getValue());
+    }
+
+    @Test
+    public void headerStateUsesClockDateAndCountsEnabledEventsLive() {
+        DailyScheduleViewModel viewModel = newViewModel();
+
+        assertEquals(new DailyScheduleViewModel.HeaderState(
+                        LocalDate.of(2026, 12, 16), 0),
+                viewModel.getHeaderState().getValue());
+
+        DailyEvent enabled = DailyEvent.draft(
+                "Work", LocalTime.of(9, 0), LocalTime.of(10, 0), true).withId(1L);
+        DailyEvent disabled = DailyEvent.draft(
+                "Gym", LocalTime.of(18, 0), LocalTime.of(19, 0), false).withId(2L);
+        dailyReader.emit(List.of(enabled, disabled));
+
+        assertEquals(new DailyScheduleViewModel.HeaderState(
+                        LocalDate.of(2026, 12, 16), 1),
+                viewModel.getHeaderState().getValue());
+
+        // Toggling the switch off is observed as a new list emission.
+        dailyReader.emit(List.of(enabled.withEnabled(false), disabled));
+
+        assertEquals(new DailyScheduleViewModel.HeaderState(
+                        LocalDate.of(2026, 12, 16), 0),
+                viewModel.getHeaderState().getValue());
+    }
+
+    @Test
+    public void refreshHeaderStateRecomputesDateFromClock() {
+        DailyScheduleViewModel viewModel = newViewModel();
+        DailyEvent enabled = DailyEvent.draft(
+                "Work", LocalTime.of(9, 0), LocalTime.of(10, 0), true).withId(1L);
+        dailyReader.emit(List.of(enabled));
+
+        clockRef.set(Clock.fixed(Instant.parse("2026-12-17T10:00:00Z"), ZoneOffset.UTC));
+        viewModel.refreshHeaderState();
+
+        assertEquals(new DailyScheduleViewModel.HeaderState(
+                        LocalDate.of(2026, 12, 17), 1),
+                viewModel.getHeaderState().getValue());
     }
 
     @Test
@@ -128,6 +176,7 @@ public class DailyScheduleViewModelTest {
                 }),
                 new SetDailyEventEnabledUseCase(dailyWriter, () -> {
                 }),
+                clockRef::get,
                 Runnable::run);
     }
 

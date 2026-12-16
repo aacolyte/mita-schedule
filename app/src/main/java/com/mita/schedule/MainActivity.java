@@ -3,6 +3,7 @@ package com.mita.schedule;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -20,6 +21,7 @@ import com.mita.schedule.di.AppContainer;
 import com.mita.schedule.domain.scheduler.AlarmScheduler;
 import com.mita.schedule.ui.calendar.CalendarFragment;
 import com.mita.schedule.ui.common.NotificationPermissionCoordinator;
+import com.mita.schedule.ui.common.ScaledTileBackgroundDrawable;
 import com.mita.schedule.ui.daily.DailyScheduleFragment;
 
 public class MainActivity extends AppCompatActivity {
@@ -29,12 +31,18 @@ public class MainActivity extends AppCompatActivity {
 
     private ActivityMainBinding binding;
 
+    @Nullable
+    private ScaledTileBackgroundDrawable tileBackground;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        tileBackground = new ScaledTileBackgroundDrawable(
+                getResources(), R.drawable.bg_anime_doodle_tile);
+        binding.fragmentContainer.setBackground(tileBackground);
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -77,6 +85,20 @@ public class MainActivity extends AppCompatActivity {
     @NonNull
     public AlarmScheduler getAlarmScheduler() {
         return getContainer().getAlarmScheduler();
+    }
+
+    /**
+     * Drives the shared doodle background's vertical parallax (Daily list
+     * scrolling). Safe to call after {@code onCreate} wiring; a no-op before
+     * the background exists. Main thread only, like the scroll callbacks
+     * that invoke it.
+     */
+    @MainThread
+    public void setTileBackgroundParallaxOffset(float offsetPx) {
+        ScaledTileBackgroundDrawable background = tileBackground;
+        if (background != null) {
+            background.setVerticalParallaxOffset(offsetPx);
+        }
     }
 
     @NonNull

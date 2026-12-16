@@ -1,6 +1,12 @@
 <resources>
     <string name="app_name">mita-schedule</string>
 
+    <string name="screen_daily_title">Daily Schedule</string>
+    <string name="daily_header_subtitle">%1$s • %2$s</string>
+    <plurals name="daily_header_active_tasks">
+        <item quantity="one">%d active task</item>
+        <item quantity="other">%d active tasks</item>
+    </plurals>
     <string name="nav_daily">Daily</string>
     <string name="nav_calendar">Calendar</string>
 
