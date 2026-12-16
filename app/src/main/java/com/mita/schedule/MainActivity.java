@@ -43,10 +43,16 @@ public class MainActivity extends AppCompatActivity {
         tileBackground = new ScaledTileBackgroundDrawable(
                 getResources(), R.drawable.bg_anime_doodle_tile);
         binding.fragmentContainer.setBackground(tileBackground);
+        final int navBasePaddingLeft = binding.bottomNav.getPaddingLeft();
+        final int navBasePaddingTop = binding.bottomNav.getPaddingTop();
+        final int navBasePaddingRight = binding.bottomNav.getPaddingRight();
+        final int navBasePaddingBottom = binding.bottomNav.getPaddingBottom();
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+            view.setPadding(systemBars.left, systemBars.top, systemBars.right, 0);
+            binding.bottomNav.setPadding(navBasePaddingLeft, navBasePaddingTop,
+                    navBasePaddingRight, navBasePaddingBottom + systemBars.bottom);
+            return WindowInsetsCompat.CONSUMED;
         });
 
         binding.bottomNav.setOnItemSelectedListener(item -> {
