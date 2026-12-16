@@ -6,17 +6,31 @@
     android:layout_height="match_parent"
     tools:context=".ui.daily.DailyScheduleFragment">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recycler_daily"
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginTop="112dp"
-        android:clipToOutline="true"
-        android:clipToPadding="false"
-        android:paddingTop="8dp"
-        android:paddingBottom="96dp"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        tools:listitem="@layout/item_daily_event" />
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="8dp"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="0dp"
+        app:cardBackgroundColor="@android:color/transparent"
+        app:strokeWidth="0dp"
+        app:cardUseCompatPadding="false">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recycler_daily"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToOutline="true"
+            android:clipToPadding="false"
+            android:paddingTop="0dp"
+            android:paddingBottom="96dp"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:listitem="@layout/item_daily_event" />
+
+    </com.google.android.material.card.MaterialCardView>
 
     <!-- After the RecyclerView so the pinned title draws above scrolling
          cards while the doodle background remains visible behind it. -->
